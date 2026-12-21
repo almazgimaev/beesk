@@ -1,0 +1,12 @@
+{
+  "name": "beesk-e2e-stand",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node isolation-check.mjs",
+    "test": "node --test test/*.test.mjs",
+    "start": "node start.mjs",
+    "stop": "node stop.mjs",
+    "reset": "node reset.mjs"
+  }
+}

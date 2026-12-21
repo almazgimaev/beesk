@@ -1,0 +1,44 @@
+.beesk-voice {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--border, #8886);
+  color: var(--muted-foreground, currentColor);
+}
+.beesk-voice.live {
+  background: var(--accent, transparent);
+}
+.beesk-voice button,
+.beesk-voice .beesk-voice-wave {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
+}
+.beesk-voice button:hover {
+  color: var(--foreground, currentColor);
+  background: var(--accent);
+}
+.beesk-voice .beesk-voice-wave {
+  box-sizing: content-box;
+  width: 16px;
+  padding: 0 8px;
+  border-inline: 1px solid var(--border, #8886);
+}
+.beesk-voice svg {
+  width: 16px;
+  height: 16px;
+}
+.beesk-voice .dispatcher {
+  color: var(--success, #6faf76);
+}
+.beesk-voice .you {
+  color: var(--foreground, currentColor);
+}
+.beesk-voice button[aria-pressed="true"] {
+  color: var(--destructive, #e55);
+}

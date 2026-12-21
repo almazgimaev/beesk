@@ -1,0 +1,309 @@
+/*
+ * Every colour in this plugin that differs between BB's light and dark themes.
+ *
+ * bb switches theme by toggling a class on <html>, but `bb plugin build` hands
+ * Tailwind an input with no `@custom-variant dark`, so a `dark:` utility
+ * compiles to `@media (prefers-color-scheme: dark)` and follows the OS
+ * instead. On BB dark with the OS in light mode that left light status
+ * colours on a dark sidebar (Failed at 2.68:1, a cream needs-you band); the
+ * inverse pairing was worse. So the pairs live here, keyed off the same
+ * classes bb's own stylesheet keys off, and components reference them through
+ * arbitrary-value utilities: `text-[color:var(--beesk-tone-error)]`.
+ *
+ * A plugin stylesheet is emitted unlayered and after Tailwind's utilities, so
+ * these rules outrank the utilities they replace.
+ */
+
+:root {
+  /*
+   * The Tailwind swatches the pairs below are built from, named so a pair
+   * still reads as the `red-700 dark:red-300` it replaced. Spelled with a
+   * literal fallback because the theme layer only carries a colour some
+   * utility still asks for, and after this change most of these have none.
+   */
+  --beesk-red-100: var(--color-red-100, oklch(93.6% 0.032 17.717));
+  --beesk-red-300: var(--color-red-300, oklch(80.8% 0.114 19.571));
+  --beesk-red-600: var(--color-red-600, oklch(57.7% 0.245 27.325));
+  --beesk-red-700: var(--color-red-700, oklch(50.5% 0.213 27.518));
+  --beesk-red-950: var(--color-red-950, oklch(25.8% 0.092 26.042));
+  --beesk-amber-50: var(--color-amber-50, oklch(98.7% 0.022 95.277));
+  --beesk-amber-100: var(--color-amber-100, oklch(96.2% 0.059 95.617));
+  --beesk-amber-300: var(--color-amber-300, oklch(87.9% 0.169 91.605));
+  --beesk-amber-700: var(--color-amber-700, oklch(55.5% 0.163 48.998));
+  --beesk-amber-950: var(--color-amber-950, oklch(27.9% 0.077 45.635));
+  --beesk-orange-300: var(--color-orange-300, oklch(83.7% 0.128 66.29));
+  --beesk-orange-600: var(--color-orange-600, oklch(64.6% 0.222 41.116));
+  --beesk-emerald-100: var(--color-emerald-100, oklch(95% 0.052 163.051));
+  --beesk-emerald-200: var(--color-emerald-200, oklch(90.5% 0.093 164.15));
+  --beesk-emerald-300: var(--color-emerald-300, oklch(84.5% 0.143 164.978));
+  --beesk-emerald-400: var(--color-emerald-400, oklch(76.5% 0.177 163.223));
+  --beesk-emerald-500: var(--color-emerald-500, oklch(69.6% 0.17 162.48));
+  --beesk-emerald-600: var(--color-emerald-600, oklch(59.6% 0.145 163.225));
+  --beesk-emerald-700: var(--color-emerald-700, oklch(50.8% 0.118 165.612));
+  --beesk-emerald-950: var(--color-emerald-950, oklch(26.2% 0.051 172.552));
+  --beesk-sky-100: var(--color-sky-100, oklch(95.1% 0.026 236.824));
+  --beesk-sky-300: var(--color-sky-300, oklch(82.8% 0.111 230.318));
+  --beesk-sky-400: var(--color-sky-400, oklch(74.6% 0.16 232.661));
+  --beesk-sky-600: var(--color-sky-600, oklch(58.8% 0.158 241.966));
+  --beesk-sky-700: var(--color-sky-700, oklch(50% 0.134 242.749));
+  --beesk-sky-950: var(--color-sky-950, oklch(29.3% 0.066 243.157));
+  --beesk-indigo-100: var(--color-indigo-100, oklch(93% 0.034 272.788));
+  --beesk-indigo-300: var(--color-indigo-300, oklch(78.5% 0.115 274.713));
+  --beesk-indigo-600: var(--color-indigo-600, oklch(51.1% 0.262 276.966));
+  --beesk-indigo-700: var(--color-indigo-700, oklch(45.7% 0.24 277.023));
+  --beesk-indigo-950: var(--color-indigo-950, oklch(25.7% 0.09 281.288));
+  --beesk-violet-100: var(--color-violet-100, oklch(94.3% 0.029 294.588));
+  --beesk-violet-300: var(--color-violet-300, oklch(81.1% 0.111 293.571));
+  --beesk-violet-600: var(--color-violet-600, oklch(54.1% 0.281 293.009));
+  --beesk-violet-700: var(--color-violet-700, oklch(49.1% 0.27 292.581));
+  --beesk-violet-950: var(--color-violet-950, oklch(28.3% 0.141 291.089));
+  --beesk-teal-100: var(--color-teal-100, oklch(95.3% 0.051 180.801));
+  --beesk-teal-300: var(--color-teal-300, oklch(85.5% 0.138 181.071));
+  --beesk-teal-700: var(--color-teal-700, oklch(51.1% 0.096 186.391));
+  --beesk-teal-950: var(--color-teal-950, oklch(27.7% 0.046 192.524));
+  --beesk-pink-100: var(--color-pink-100, oklch(94.8% 0.028 342.258));
+  --beesk-pink-300: var(--color-pink-300, oklch(82.3% 0.12 346.018));
+  --beesk-pink-700: var(--color-pink-700, oklch(52.5% 0.223 3.958));
+  --beesk-pink-950: var(--color-pink-950, oklch(28.4% 0.109 3.907));
+}
+
+/*
+ * `:root, .light` and `.dark` mirror how bb's own theme stylesheet is written,
+ * so a light island inside a dark tree (or the reverse) still resolves the way
+ * the host does.
+ */
+:root,
+.light {
+  --beesk-brand: #a0553a;
+  --beesk-tone-error: var(--beesk-red-700);
+  --beesk-tone-pending: var(--beesk-indigo-600);
+  --beesk-tone-success: var(--beesk-emerald-700);
+  --beesk-tone-working: var(--beesk-sky-600);
+  --beesk-tone-draft: var(--beesk-amber-700);
+  /*
+   * A background command left running after the turn ended. The text colour,
+   * not the working blue: only a process is live, not the agent. Amber is
+   * taken by Draft and Queued.
+   */
+  --beesk-tone-command: var(--foreground);
+
+  --beesk-woke: var(--beesk-amber-700);
+
+  --beesk-badge-failed-fg: var(--beesk-red-700);
+  --beesk-badge-failed-bg: var(--beesk-red-100);
+  --beesk-badge-needs-you-fg: var(--beesk-amber-700);
+  --beesk-badge-needs-you-bg: var(--beesk-amber-100);
+  --beesk-badge-done-fg: var(--beesk-emerald-700);
+  --beesk-badge-done-bg: var(--beesk-emerald-100);
+  --beesk-badge-working-fg: var(--beesk-sky-700);
+  --beesk-badge-working-bg: var(--beesk-sky-100);
+
+  /*
+   * A needs-you child row. In light the cream band is a full step brighter
+   * than the sidebar, so it needs no help; the accent below is the dark
+   * theme's substitute for a brightness step amber-950 cannot deliver.
+   */
+  --beesk-needs-you-tint: var(--beesk-amber-50);
+  --beesk-needs-you-tint-hover: var(--beesk-amber-50);
+  --beesk-needs-you-accent: transparent;
+
+  --beesk-settle-active: var(--beesk-emerald-700);
+  --beesk-snooze-active: var(--beesk-orange-600);
+  /* The settle sweep's wash and glow, and the brighter sparkle over it. */
+  --beesk-settle-accent: var(--beesk-emerald-600);
+  --beesk-settle-spark: var(--beesk-emerald-500);
+  --beesk-settle-glint: color-mix(in oklab, white 35%, transparent);
+
+  --beesk-pr-merged: var(--beesk-violet-600);
+  --beesk-pr-alert: var(--beesk-red-600);
+  --beesk-pr-open: var(--beesk-emerald-600);
+
+  /*
+   * Letter tiles for projects without an icon, styled like the child badges:
+   * a pale tint behind a dark letter here, a deep tint behind a light one in
+   * dark. Indexed by `projectMonogramColor`.
+   */
+  --beesk-monogram-0-bg: var(--beesk-emerald-100);
+  --beesk-monogram-0-fg: var(--beesk-emerald-700);
+  --beesk-monogram-1-bg: var(--beesk-teal-100);
+  --beesk-monogram-1-fg: var(--beesk-teal-700);
+  --beesk-monogram-2-bg: var(--beesk-sky-100);
+  --beesk-monogram-2-fg: var(--beesk-sky-700);
+  --beesk-monogram-3-bg: var(--beesk-indigo-100);
+  --beesk-monogram-3-fg: var(--beesk-indigo-700);
+  --beesk-monogram-4-bg: var(--beesk-violet-100);
+  --beesk-monogram-4-fg: var(--beesk-violet-700);
+  --beesk-monogram-5-bg: var(--beesk-pink-100);
+  --beesk-monogram-5-fg: var(--beesk-pink-700);
+  --beesk-monogram-6-bg: var(--beesk-amber-100);
+  --beesk-monogram-6-fg: var(--beesk-amber-700);
+  --beesk-monogram-7-bg: var(--beesk-red-100);
+  --beesk-monogram-7-fg: var(--beesk-red-700);
+}
+
+.dark {
+  --beesk-brand: #dfa188;
+  --beesk-tone-error: var(--beesk-red-300);
+  --beesk-tone-pending: var(--beesk-indigo-300);
+  --beesk-tone-success: var(--beesk-emerald-300);
+  --beesk-tone-working: var(--beesk-sky-400);
+  --beesk-tone-draft: var(--beesk-amber-300);
+  /*
+   * bb's dark foreground sits a few points above muted-foreground, so a
+   * Command label in it would read like the idle age beside it. Lift it
+   * toward white.
+   */
+  --beesk-tone-command: color-mix(in oklch, var(--foreground) 45%, white);
+
+  --beesk-woke: var(--beesk-amber-300);
+
+  --beesk-badge-failed-fg: var(--beesk-red-300);
+  --beesk-badge-failed-bg: color-mix(in oklab, var(--beesk-red-950) 60%, transparent);
+  --beesk-badge-needs-you-fg: var(--beesk-amber-300);
+  --beesk-badge-needs-you-bg: color-mix(in oklab, var(--beesk-amber-950) 60%, transparent);
+  --beesk-badge-done-fg: var(--beesk-emerald-300);
+  --beesk-badge-done-bg: color-mix(in oklab, var(--beesk-emerald-950) 60%, transparent);
+  --beesk-badge-working-fg: var(--beesk-sky-300);
+  --beesk-badge-working-bg: color-mix(in oklab, var(--beesk-sky-950) 60%, transparent);
+
+  /*
+   * amber-950 at 30% was a 1.03:1 luminance step off the sidebar — the row
+   * read by hue alone. 60% matches the child badge's tint and a 2px inset
+   * rule down the leading edge carries where the fill cannot.
+   */
+  --beesk-needs-you-tint: color-mix(in oklab, var(--beesk-amber-950) 60%, transparent);
+  --beesk-needs-you-tint-hover: color-mix(in oklab, var(--beesk-amber-950) 80%, transparent);
+  --beesk-needs-you-accent: color-mix(in oklab, var(--beesk-amber-300) 55%, transparent);
+
+  --beesk-settle-active: var(--beesk-emerald-300);
+  --beesk-snooze-active: var(--beesk-orange-300);
+  --beesk-settle-accent: var(--beesk-emerald-400);
+  --beesk-settle-spark: var(--beesk-emerald-200);
+  /* White would flash on a dark row; the glint stays a brighter green. */
+  --beesk-settle-glint: color-mix(in oklab, var(--beesk-emerald-200) 18%, transparent);
+
+  --beesk-pr-merged: color-mix(in oklab, var(--beesk-violet-300) 90%, transparent);
+  --beesk-pr-alert: color-mix(in oklab, var(--beesk-red-300) 90%, transparent);
+  --beesk-pr-open: color-mix(in oklab, var(--beesk-emerald-300) 90%, transparent);
+
+  --beesk-monogram-0-bg: color-mix(in oklab, var(--beesk-emerald-950) 80%, transparent);
+  --beesk-monogram-0-fg: var(--beesk-emerald-300);
+  --beesk-monogram-1-bg: color-mix(in oklab, var(--beesk-teal-950) 80%, transparent);
+  --beesk-monogram-1-fg: var(--beesk-teal-300);
+  --beesk-monogram-2-bg: color-mix(in oklab, var(--beesk-sky-950) 80%, transparent);
+  --beesk-monogram-2-fg: var(--beesk-sky-300);
+  --beesk-monogram-3-bg: color-mix(in oklab, var(--beesk-indigo-950) 80%, transparent);
+  --beesk-monogram-3-fg: var(--beesk-indigo-300);
+  --beesk-monogram-4-bg: color-mix(in oklab, var(--beesk-violet-950) 80%, transparent);
+  --beesk-monogram-4-fg: var(--beesk-violet-300);
+  --beesk-monogram-5-bg: color-mix(in oklab, var(--beesk-pink-950) 80%, transparent);
+  --beesk-monogram-5-fg: var(--beesk-pink-300);
+  --beesk-monogram-6-bg: color-mix(in oklab, var(--beesk-amber-950) 80%, transparent);
+  --beesk-monogram-6-fg: var(--beesk-amber-300);
+  --beesk-monogram-7-bg: color-mix(in oklab, var(--beesk-red-950) 80%, transparent);
+  --beesk-monogram-7-fg: var(--beesk-red-300);
+}
+
+/* Project letter tiles; each theme block above sets their colours. */
+.beesk-monogram::before {
+  content: attr(data-letter);
+}
+
+.beesk-monogram-0 {
+  background-color: var(--beesk-monogram-0-bg);
+  color: var(--beesk-monogram-0-fg);
+}
+
+.beesk-monogram-1 {
+  background-color: var(--beesk-monogram-1-bg);
+  color: var(--beesk-monogram-1-fg);
+}
+
+.beesk-monogram-2 {
+  background-color: var(--beesk-monogram-2-bg);
+  color: var(--beesk-monogram-2-fg);
+}
+
+.beesk-monogram-3 {
+  background-color: var(--beesk-monogram-3-bg);
+  color: var(--beesk-monogram-3-fg);
+}
+
+.beesk-monogram-4 {
+  background-color: var(--beesk-monogram-4-bg);
+  color: var(--beesk-monogram-4-fg);
+}
+
+.beesk-monogram-5 {
+  background-color: var(--beesk-monogram-5-bg);
+  color: var(--beesk-monogram-5-fg);
+}
+
+.beesk-monogram-6 {
+  background-color: var(--beesk-monogram-6-bg);
+  color: var(--beesk-monogram-6-fg);
+}
+
+.beesk-monogram-7 {
+  background-color: var(--beesk-monogram-7-bg);
+  color: var(--beesk-monogram-7-fg);
+}
+
+/*
+ * A long list keeps every row mounted, so opening bb's palette or any dialog restyled all of them (about 300 ms for a
+ * thousand rows). Rows outside the scroll view skip style, layout and paint instead; the browser renders them again as
+ * they approach the view, and focus, find-in-page and scrollIntoView still reach them. `auto` keeps the size a row had
+ * when it was last drawn. A row being dragged opts out, because its lift shadow is drawn outside its box and paint
+ * containment would clip it.
+ */
+[data-beesk-root][data-long-list] [data-beesk-row]:not([data-dragging]) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 75px;
+}
+
+/* Animated cards must not obscure the stable li insertion slots. */
+[data-beesk-root] [data-drag-preview] [data-drag-visual],
+[data-beesk-root] [data-drag-preview] [data-drag-visual] * {
+  pointer-events: none !important;
+}
+
+/* Optional project accents. Each project supplies its own color. */
+.beesk-project-stripe {
+  background-color: var(--beesk-project);
+}
+
+.beesk-project-name,
+.beesk-project-monogram {
+  color: var(--beesk-project-text-light);
+}
+
+.dark .beesk-project-name,
+.dark .beesk-project-monogram {
+  color: var(--beesk-project-text-dark);
+}
+
+.beesk-project-monogram {
+  background-color: color-mix(in oklab, var(--beesk-project) 20%, transparent);
+}
+
+/* Only our marked toasts use BB's surfaces; the host owns the Toaster. */
+[data-sonner-toast][data-styled="true"].beesk-toast {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-color: var(--border);
+}
+
+[data-sonner-toast][data-styled="true"].beesk-toast [data-description] {
+  color: var(--muted-foreground);
+}
+
+[data-sonner-toast][data-styled="true"].beesk-toast [data-button] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+}
+
+[data-sonner-toast][data-styled="true"].beesk-toast [data-button]:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

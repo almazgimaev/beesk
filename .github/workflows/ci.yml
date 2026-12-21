@@ -1,0 +1,64 @@
+name: CI
+
+# Nothing here publishes, tags or pushes. `bb` comes from the `bb-app`
+# devDependency (npm ci puts it on node_modules/.bin), the same way the
+# upstream bb-sidebar CI gets it, so no separate bb install step is needed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run knip
+      - name: Tests (includes the synthetic migration fixtures in src/migrate)
+        run: npm test
+      - name: Build (bb plugin build)
+        run: npm run build
+      - name: App bundle check
+        run: node scripts/check-app-bundle.mjs
+
+  clean-package:
+    name: clean package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pack and grep the tarball
+        run: node scripts/check-clean-package.mjs

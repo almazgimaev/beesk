@@ -1,0 +1,222 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/dist",
+      "!!**/coverage",
+      "!!tmp",
+      "!e2e",
+      "!docs",
+      "!**/package-lock.json"
+    ],
+    "ignoreUnknown": true
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "jsxQuoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always",
+      "quoteProperties": "asNeeded"
+    },
+    "jsxRuntime": "reactClassic"
+  },
+  "json": {
+    "formatter": {
+      "expand": "auto"
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noUnusedImports": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["app.tsx", "server.ts", "src/**/*.ts", "src/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "app.tsx",
+        "src/*/*.tsx",
+        "src/*/components/**",
+        "src/*/lib/**",
+        "src/*/use*.ts",
+        "src/sidebar/project-colors.ts",
+        "src/sidebar/title-generation-state.ts",
+        "src/sidebar/sidebar-settings.ts",
+        "src/sidebar/working-since.ts",
+        "src/sidebar/working-tree.ts",
+        "src/sidebar/drag-preview.ts",
+        "src/sidebar/drag-reorder.ts",
+        "src/sidebar/drag-reorder-geometry.ts",
+        "src/sidebar/drag-auto-scroll.ts",
+        "src/sidebar/settled-port-prompt.ts",
+        "src/sidebar/bb-sdk.ts",
+        "src/dispatcher/commands.ts",
+        "src/dispatcher/bb-sdk.ts",
+        "src/tasks/commands.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/server", "**/server.*", "**/ports-host", "**/ports-host.*", "**/server-*"],
+                    "message": "Browser/shared modules must not import Node entries, even for types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/*/*.ts",
+        "!src/*/*.test.ts",
+        "!src/*/*.d.ts",
+        "!src/*/test-*.ts",
+        "!src/*/use*.ts",
+        "!src/sidebar/server.ts",
+        "!src/sidebar/ports-host.ts",
+        "!src/sidebar/port-scan.ts",
+        "!src/sidebar/auto-title.ts",
+        "!src/sidebar/regenerate-title.ts",
+        "!src/sidebar/port-discovery.ts",
+        "!src/sidebar/thread-ports.ts",
+        "!src/sidebar/thread-pull-requests.ts",
+        "!src/sidebar/thread-tasks.ts",
+        "!src/sidebar/project-colors.ts",
+        "!src/sidebar/title-generation-state.ts",
+        "!src/sidebar/sidebar-settings.ts",
+        "!src/sidebar/working-since.ts",
+        "!src/sidebar/working-tree.ts",
+        "!src/sidebar/drag-preview.ts",
+        "!src/sidebar/drag-reorder.ts",
+        "!src/sidebar/drag-reorder-geometry.ts",
+        "!src/sidebar/drag-auto-scroll.ts",
+        "!src/sidebar/settled-port-prompt.ts",
+        "!src/*/server-*.ts",
+        "!src/sidebar/bb-sdk.ts",
+        "!src/dispatcher/commands.ts",
+        "!src/tasks/commands.ts",
+        "!src/dispatcher/store.ts",
+        "!src/dispatcher/bb-sdk.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["react", "react/**", "node:*", "node:*/**", "react-dom", "react-dom/**"],
+                    "message": "Shared modules must stay independent of React and Node."
+                  },
+                  {
+                    "group": ["**/server", "**/server.*", "**/ports-host", "**/ports-host.*", "**/server-*"],
+                    "message": "Browser/shared modules must not import Node entries, even for types."
+                  },
+                  {
+                    "group": ["./**/*.tsx", "../**/*.tsx"],
+                    "message": "Shared modules must not import TSX app modules."
+                  },
+                  {
+                    "group": [
+                      "./**/use*",
+                      "../**/use*",
+                      "./**/lib",
+                      "../**/lib",
+                      "./**/lib/**",
+                      "../**/lib/**",
+                      "./**/components",
+                      "../**/components",
+                      "./**/components/**",
+                      "../**/components/**"
+                    ],
+                    "message": "Shared modules must not import browser hooks, lib, or components."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/sidebar/ports-host.ts",
+        "src/sidebar/port-scan.ts",
+        "src/sidebar/auto-title.ts",
+        "src/sidebar/regenerate-title.ts",
+        "src/sidebar/port-discovery.ts",
+        "src/sidebar/thread-ports.ts",
+        "src/sidebar/thread-pull-requests.ts",
+        "src/sidebar/thread-tasks.ts",
+        "src/sidebar/server.ts",
+        "src/*/server-*.ts",
+        "server.ts",
+        "src/dispatcher/store.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["react", "react/**"],
+                    "message": "Node runtime modules must not import React."
+                  },
+                  {
+                    "group": ["**/*.tsx"],
+                    "message": "Node runtime modules must not import TSX app modules."
+                  },
+                  {
+                    "group": ["**/use*", "**/lib", "**/lib/**", "**/components", "**/components/**"],
+                    "message": "Node runtime modules must not import browser hooks, lib, or components."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
