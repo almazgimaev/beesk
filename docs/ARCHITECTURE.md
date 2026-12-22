@@ -8,8 +8,8 @@ Design rules the code follows. Change them deliberately.
 - No proxy. Beesk runs the full sidebar server itself (own SQLite in its own plugin data dir, own migrations).
 - Module layout (server and app each import from these, no cross-module reach-ins):
   - `src/sidebar/*` — thread list, lifecycle (snooze/settle/park/pin/parent), auto-archive, side chats, ports, PR badges. (upstream code)
-  - `src/dispatcher/*` — dispatcher selection, header tab, task groups, rotation + context thresholds, reminder queue, transfer, agent instructions, Go to Beesk. (port of desk-control + Beesk front)
-  - `src/tasks/*` — task colors and statuses, ```task fence renderer, row dots, header strip. (port of task-colors)
+  - `src/dispatcher/*` — dispatcher selection, header tab, task groups, rotation + context thresholds, reminder queue, transfer, agent instructions, Go to Beesk.
+  - `src/tasks/*` — task colors and statuses, ```task fence renderer, row dots, header strip.
   - `src/notify/*` — notification fan-out: in-app popup (always available), desktop via bundled push-notifications if present, Telegram opt-in.
   - `src/voice/*` — Handsfree opt-in.
   - `src/settings/*` — one settings schema + settings section UI.
