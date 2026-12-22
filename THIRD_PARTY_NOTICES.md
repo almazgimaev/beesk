@@ -2,7 +2,7 @@
 
 Beesk is MIT-licensed (see [LICENSE](LICENSE)). It contains or adapts the work below. Each section says what was taken and under which terms.
 
-Contents: bb-sidebar, Task colours, Telegram notifications, bb-plugin-t3sidebar, T3 Code, bb-plugin-worktree-ports, Voice icons, Bundled npm packages, Beesk icon.
+Contents: bb-sidebar, bb-plugin-t3sidebar, T3 Code, bb-plugin-worktree-ports, Bundled npm packages.
 
 ## bb-sidebar
 
@@ -11,14 +11,6 @@ Beesk is a derivative of [bb-sidebar](https://github.com/yusuf8834/bb-sidebar) b
 Copyright (c) 2026 Yusuf Akbulut
 
 The original copyright notice and license terms remain in [LICENSE](LICENSE).
-
-## Task colours
-
-`src/tasks` is ported from the task-colors plugin of its author (palette, assignment rules, ```` ```task ```` renderer, header strip). That plugin's scaffold vendored shadcn/ui components (MIT, copyright shadcn); the port needs none of them and copies none. If a shadcn component is vendored later, record it here.
-
-## Telegram notifications
-
-`src/notify/telegram-*.ts` is written for Beesk from the public [Telegram Bot API documentation](https://core.telegram.org/bots/api) (`getMe`, `getUpdates`, `sendMessage`). No code was copied from the third-party `inbox` plugin (notpritam/bb-plugin-inbox, MIT), which implements a similar channel, so none of its notices apply.
 
 ## bb-plugin-t3sidebar
 
@@ -60,10 +52,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Voice icons
-
-The microphone, waveform and stop glyphs in `src/voice/icons.tsx` are original to Beesk (MIT, same as the repository). They were compared with the Lucide and Hugeicons sets only to avoid copying; none of their path data is used. No code, icon or text from the `bb-handsfree` plugin or from its patch is included.
-
 ## Bundled npm packages
 
 The built plugin (`dist/`) bundles these npm packages (checked against `dist/*.js.map` and the app bundle). Each is MIT- or ISC-licensed; their copyright notices are kept in the packages themselves and are reproduced here by name and holder.
@@ -85,7 +73,3 @@ The built plugin (`dist/`) bundles these npm packages (checked against `dist/*.j
 | @hugeicons/core-free-icons, @hugeicons/react | app | MIT (package metadata) | Hugeicons |
 
 React, Radix UI, sonner, clsx and tailwind-merge are provided by bb at runtime and are not bundled. Build, test and lint tools (vitest, biome, knip, TypeScript) are development-only. If a release bundle adds a package, add it to this table. The bundled `@hugeicons/core-free-icons` 4.3.0 and `@hugeicons/react` 1.1.10 both declare the MIT licence in their package.json; the free icons are used under that licence, with attribution kept here.
-
-## Beesk icon
-
-`icons/beesk.svg` and the matching inline glyph in `src/dispatcher/DispatcherTab.tsx` are original to Beesk (a hive cell with bee stripes), released under the same MIT licence as the repository. They were drawn from scratch and not traced from any icon set.

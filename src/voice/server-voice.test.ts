@@ -262,7 +262,7 @@ describe("settings", () => {
       voice: "marin",
       language: "fr",
       leadPrefix: "Voice",
-      maxCallMinutes: 30,
+      maxCallMinutes: 60,
       idleHangupMinutes: 5,
     });
     expect(JSON.stringify(saved)).not.toContain("sk-new-key");
@@ -337,7 +337,7 @@ describe("settings", () => {
       enabled: false,
       model: "gpt-realtime-2.1",
       language: "en",
-      maxCallMinutes: 30,
+      maxCallMinutes: 60,
     });
   });
 });

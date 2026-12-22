@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// README screenshots (docs/screenshots/NN-name.png) from the isolated stand: light theme, 1100x690 viewport, each shot a 16:10 clip of the feature scaled to 2400x1500
-// (every PNG is 2400x1500), synthetic English demo data only.
-//   1. start the stand, build and install Beesk (see README.md), 2. node demo-seed.mjs, 3. node screenshots.mjs [--machine id]
-// Never calls Telegram or OpenAI: the Telegram card shows a stored fake token (written straight into the stand's
-// secret file), unverified, and voice is only switched on, not verified.
+// README media (docs/media/*.png, 2400x1500) from the isolated stand: the real Beesk UI with a staged conversation.
+// The staged chat, call bar and highlight frames are injected into the page for the shot (nothing is stored in the app).
+//   1. start the stand, build and install Beesk (see e2e/README.md), 2. node demo-seed.mjs, 3. node screenshots.mjs [--machine id]
+// Never calls Telegram or OpenAI.
 import {
   copyFileSync,
   mkdirSync,
@@ -29,7 +28,7 @@ const MACHINE = args.includes("--machine")
   ? args[args.indexOf("--machine") + 1]
   : hostname().split(".")[0];
 const ART = join(SCRATCH_ROOT, "artifacts");
-const OUT = join(REPO, "docs/screenshots");
+const OUT = join(REPO, "docs/media");
 mkdirSync(OUT, { recursive: true });
 const demo = JSON.parse(readFileSync(join(SCRATCH_ROOT, "demo.json"), "utf8"));
 const URL = `http://127.0.0.1:${readState().port}`;
@@ -40,6 +39,8 @@ const B = createUi({
   prefix: "shot",
 });
 const { ui, goto } = B;
+const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
+const want = (n) => !ONLY.length || ONLY.includes(n);
 const dispatcherPath = `/projects/${demo.projects["Acme web"].id}/threads/${demo.threads.Beesk}`;
 
 // Every shot is a clip of the 1100x690 viewport with a 16:10 aspect, scaled to exactly 2400x1500 px, so each feature fills the frame.
@@ -150,181 +151,207 @@ const palette = (q) =>
     `await p.keyboard.press('Escape'); await p.keyboard.down('Meta'); await p.keyboard.down('Shift'); await p.keyboard.press('p'); await p.keyboard.up('Shift'); await p.keyboard.up('Meta'); await new Promise(r=>setTimeout(r,700)); await p.keyboard.type(${JSON.stringify(q)}); await new Promise(r=>setTimeout(r,900)); 1`,
   );
 
-// Fake Telegram token straight into the stand's secret file: no request to Telegram is ever made.
-const secrets = join(INSTANCE, "data/plugins/beesk/files/secrets.json");
-mkdirSync(join(INSTANCE, "data/plugins/beesk/files"), { recursive: true });
-writeFileSync(
-  secrets,
-  JSON.stringify({ telegramBotToken: "1234567890:DEMO-token-not-real" }),
-  { mode: 0o600 },
+// ---- staging -------------------------------------------------------------------------------------------------
+const ACCENT = "#e5a000";
+const PAD = 8;
+const T = (id, name, body) =>
+  `<section class="beesk-task-block not-prose" data-beesk-task-color="${id}" style="margin:20px 0"><div class="beesk-task-block-name">${name}</div><p style="margin:0;font-size:14px;line-height:1.55">${body}</p></section>`;
+const dot = (id) =>
+  `<span class="beesk-task-dot beesk-task-dot-inline" data-beesk-task-color="${id}" style="margin-right:7px"></span>`;
+const CHAT_USER = `  <div style="align-self:flex-end;max-width:84%;background:var(--accent);border-radius:16px;padding:9px 14px">Three things today: fix the flaky checkout test, review the onboarding copy, and move the billing cron to a queue.</div>
+`;
+const CHAT_BLOCKS = `  <div>
+    <div>Three briefs, three threads:</div>
+    ${T("c1", "Fix flaky checkout test", "Reproduce the failure on CI, find the race in the payment step, open a PR with a fix and a regression test.")}
+    ${T("c5", "Review onboarding copy", "Read the three welcome screens, tighten the wording and list every edit for approval.")}
+    ${T("c3", "Migrate billing cron to queue", "Move the nightly job onto the queue and keep the old cron as a fallback until it passes.")}
+  </div>
+`;
+const CHAT_REPORT = `  <div>
+    <div style="margin-bottom:4px">Report from your tasks:</div>
+    <div>${dot("c1")}Checkout test is fixed, PR #214 is open.</div>
+    <div>${dot("c5")}Onboarding copy reviewed, 6 edits suggested.</div>
+    <div>${dot("c3")}Billing cron runs on the queue, tests are green.</div>
+  </div>
+`;
+const chatBox = (inner, extra = "") =>
+  `<div id="__chat" style="display:flex;flex-direction:column;gap:14px;padding:6px 0 4px;font-size:14px;line-height:1.6;color:var(--foreground);${extra}">${inner}</div>`;
+const CHAT = chatBox(CHAT_USER + CHAT_BLOCKS + CHAT_REPORT);
+const CHAT_BOTTOM = chatBox(CHAT_USER + CHAT_REPORT, "margin-top:auto");
+const CHAT_REMIND = chatBox(
+  `  <div>
+    <div style="margin-bottom:6px">Still open:</div>
+    <div style="margin-bottom:3px">${dot("c1")}Fix flaky checkout test, waiting for CI.</div>
+    <div style="margin-bottom:8px">${dot("c5")}Review onboarding copy, needs your OK.</div>
+    <div>Want me to nudge them?</div>
+  </div>
+`,
+  "margin-top:110px;font-size:18px;line-height:1.7",
 );
-chmodSync(secrets, 0o600);
+const CALL = `
+<div id="__call" style="margin:0 0 10px;display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--border);border-radius:14px;background:var(--background)">
+  <span class="beesk-voice live" style="margin-top:1px">
+    <button type="button" aria-label="Mute microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="10" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/></svg></button>
+    <span class="beesk-voice-wave dispatcher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5v-1M9.5 15.5v-7M14 19v-14M18.5 14v-4"/></svg></span>
+    <button type="button" aria-label="End call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
+  </span>
+  <div style="flex:1;min-width:0;font-size:13px;line-height:1.55">
+    <div style="color:var(--muted-foreground)"><b style="color:var(--foreground);font-weight:600;margin-right:6px">You</b>Fix the checkout test, review the onboarding copy and move the billing cron to a queue.</div>
+    <div><b style="font-weight:600;margin-right:6px">Beesk</b>Done: three tasks started, and they have reported back. Checkout is fixed, the PR is open. Copy is reviewed. The cron runs on the queue.</div>
+  </div>
+  <div style="font-size:12px;color:var(--muted-foreground);white-space:nowrap;padding-top:2px"><span class="beesk-task-dot" style="background:var(--success,#6faf76);margin-right:6px"></span>Speaking · 12:41 / 60:00</div>
+</div>`;
 
-const card = (heading) =>
-  `() => { const h = [...document.querySelectorAll('h1,h2,h3')].find((x) => x.textContent.trim() === ${JSON.stringify(heading)}); return [h.closest('section')]; }`;
-// Shorten a settings card for the shot: hide the rows whose label starts with one of the given texts (outermost row only).
-const hideRows = (labels) =>
-  pageJs(
-    `for (const label of ${JSON.stringify(labels)}) { const rows = [...document.querySelectorAll('section div')].filter((d) => { const r = d.getBoundingClientRect(); return d.textContent.trim().startsWith(label) && r.width > 690 && r.height > 30 && r.height < 140; }); const row = rows.sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0]; if (row) row.style.display = 'none'; }`,
+/** Replace the chat of the open thread with the staged one and put the call bar above the composer. */
+const stage = ({ chat = true, call = false, bottom = false, html = "" } = {}) =>
+  pageJs(`
+  const col = [...document.querySelectorAll('div')].find((d) => d.className.includes('max-w-[760px]') && d.className.includes('pt-4'));
+  const msgs = col.firstElementChild;
+  msgs.style.display = 'none';
+  if (${chat}) { const h = document.createElement('div'); h.innerHTML = ${JSON.stringify(html || (bottom ? CHAT_BOTTOM : CHAT))}; col.insertBefore(h.firstElementChild, msgs); }
+  const form = document.querySelector('form');
+  const wrap = form.closest('div.space-y-2');
+  if (${call}) { const h = document.createElement('div'); h.innerHTML = ${JSON.stringify(CALL)}; wrap.insertBefore(h.firstElementChild, wrap.firstElementChild); }
+  // the row under the composer (project, checkout, branch, approvals) adds nothing to the shot
+  const leaf = [...wrap.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === 'Project checkout');
+  let row = leaf; while (row && row.parentElement !== wrap && row.parentElement) row = row.parentElement;
+  if (row && row !== form.parentElement) row.style.display = 'none';
+`);
+
+/** Draw highlight frames (an overlay layer, not part of the app) around the union of each finder's elements. */
+const frames = (finders) =>
+  console.log(
+    "frames:",
+    ui(`return await p.evaluate(() => {
+  document.getElementById('__frames')?.remove();
+  const layer = document.createElement('div');
+  layer.id = '__frames';
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000';
+  const fails = [];
+  [${finders.join(",")}].forEach((find, i) => {
+    let els = [];
+    try { els = find().filter(Boolean); } catch (e) { fails.push(i + ': ' + e.message); }
+    if (!els.length) { fails.push(i + ': empty'); return; }
+    const rs = els.map((e) => e.getBoundingClientRect());
+    const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top));
+    const x2 = Math.max(...rs.map((r) => r.right)), y2 = Math.max(...rs.map((r) => r.bottom));
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;box-sizing:border-box;border:2.5px solid ${ACCENT};border-radius:12px;left:' + (x - ${PAD}) + 'px;top:' + (y - ${PAD}) + 'px;width:' + (x2 - x + ${PAD * 2}) + 'px;height:' + (y2 - y + ${PAD * 2}) + 'px';
+    layer.append(d);
+  });
+  document.body.append(layer);
+  return fails.join('; ') || 'ok';
+})`),
   );
+const F = {
+  // Beesk row + its children in the sidebar
+  family: `() => {
+    const leaf = (t) => [...document.querySelectorAll('*')].find((e) => e.tagName === 'SPAN' && e.children.length === 0 && e.getBoundingClientRect().x < 320 && e.textContent.trim() === t);
+    const top = leaf('Beesk').getBoundingClientRect();
+    const labels = [...document.querySelectorAll('*')].filter((e) => e.tagName === 'SPAN' && e.children.length === 0 && e.getBoundingClientRect().x < 320 && e.getBoundingClientRect().width > 0 && e.textContent.trim() === 'Acme web' && e.getBoundingClientRect().y < top.y);
+    const proj = labels.sort((a, b) => b.getBoundingClientRect().y - a.getBoundingClientRect().y)[0];
+    const last = leaf('Fix flaky checkout test').getBoundingClientRect();
+    const y0 = proj.getBoundingClientRect().top, y1 = last.bottom;
+    return [...document.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return (e.children.length === 0 || e.tagName === 'svg') && r.width > 0 && r.x >= 56 && r.right < 320 && r.top >= y0 - 1 && r.bottom <= y1 + 1; });
+  }`,
+  header: `() => { const l = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === 'Beesk' && e.getBoundingClientRect().top < 70 && e.getBoundingClientRect().x > 320); return [l.closest('button,[role=button]') ?? l.parentElement]; }`,
+  block: (i) => `() => [document.querySelectorAll('.beesk-task-block')[${i}]]`,
+  strip: `() => [...document.querySelectorAll('.beesk-tasks-strip *')].filter((e) => (e.children.length === 0 || e.tagName === 'svg') && e.getBoundingClientRect().width > 0)`,
+  call: `() => [document.getElementById('__call')]`,
+  shelves: `() => { const tn = (x) => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim().startsWith(x) && n.parentElement.getBoundingClientRect().x < 320 && n.parentElement.getBoundingClientRect().width > 0) return n.parentElement; }; const r0 = tn('Snoozed').getBoundingClientRect(); const r1 = tn('Update dependen').getBoundingClientRect(); return [...document.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return (e.children.length === 0 || e.tagName === 'svg') && r.width > 0 && r.x >= 56 && r.right < 320 && r.top >= r0.top - 2 && r.bottom <= r1.bottom + 2; }); }`,
+  goto: `() => { const rows = [...document.querySelectorAll('[role=dialog] *')].filter((e) => { const r = e.getBoundingClientRect(); return e.textContent.trim().startsWith('Go to') && r.height > 28 && r.height < 70 && r.width > 300; }); return [rows[0]]; }`,
+};
 
 B.open();
 try {
-  // Switches first, so every later page shows them.
-  view(1104);
-  goto("/settings/plugins/beesk");
-  await settle(1500);
-  toggle("Remind me");
-  toggle("Send reminders to Telegram");
-  toggle("Enable voice");
-  await settle(1000);
+  const thread = `/projects/${demo.projects["Acme web"].id}/threads/${demo.threads.Beesk}`;
+  const openThread = async (w) => {
+    view(w, OUT_W / w);
+    goto(thread);
+    await settle(2500);
+    tidy();
+    await settle(400);
+  };
 
-  // 01 sidebar: the thread list with the dispatcher, its task groups and the pinned/active sections
-  view(800);
-  goto("/");
-  await settle(1500);
-  tidy();
-  await settle(400);
-  save("01-sidebar", { x: 0, y: 0, w: VW });
+  // hero: the whole story in one frame
+  if (want("hero")) {
+    await openThread(1184);
+    stage({ chat: true, call: true });
+    await settle(600);
+    pageJs(
+      `const p = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === 'Personal'); let a = p; while (a && a.parentElement && !(a.getBoundingClientRect().height > 20 && a.getBoundingClientRect().x < 320 && a.getBoundingClientRect().height < 60)) a = a.parentElement; if (a) a.style.display = 'none';`,
+    );
+    await settle(300);
+    frames([F.family, F.header, F.block(0), F.block(1), F.block(2)]);
+    await settle(300);
+    save("hero", "full");
+  }
 
-  // 02 command palette over a clean new-thread screen (backdrop dim removed by tidy), cropped to the palette
-  view(1104);
-  goto("/");
-  await settle(2000);
-  palette("beesk");
-  await settle(1200);
-  tidy();
-  // clean backdrop: hide the page behind the palette so nothing shows through it
-  pageJs(
-    `const d = document.querySelector('[role=dialog]'); let t = d; while (t.parentElement && t.parentElement !== document.body) t = t.parentElement; for (const c of document.body.children) if (c !== t) c.style.visibility = 'hidden';`,
-  );
-  await settle(500);
-  const pal = await rectJs(`() => [document.querySelector('[role=dialog]')]`);
-  save(
-    "02-dispatcher-palette",
-    fit(pal ?? { x: 200, y: 100, w: 700, h: 400 }, 20),
-  );
-  B.closePalette();
-  await settle(400);
+  // dispatcher: the header button and the palette command with its hotkey
+  if (want("dispatcher")) {
+    await openThread(1184);
+    stage({ chat: true, html: CHAT_REMIND });
+    pageJs(
+      `const f = document.querySelector('form').closest('.sticky'); if (f) f.style.visibility = 'hidden';`,
+    );
+    pageJs(
+      `const o = document.createElement('div'); o.style.cssText = 'position:fixed;left:0;top:0;bottom:0;width:320px;background:var(--background);z-index:30'; document.body.append(o);`,
+    );
+    palette("go to bee");
+    await settle(1000);
+    tidy();
+    await settle(300);
+    frames([F.header, F.goto]);
+    await settle(300);
+    save("dispatcher", { x: 250, y: 0, w: 720 });
+    B.closePalette();
+  }
 
-  // 03 tasks: coloured dots in the sidebar and the task strip under the header
-  view(960);
-  goto(dispatcherPath);
-  await settle(2000);
-  tidy();
-  await settle(500);
-  save("03-tasks", { x: 0, y: 0, w: VW });
+  // task colours: the filled strip and the coloured briefs
+  if (want("colours")) {
+    await openThread(1184);
+    stage({ chat: true });
+    await settle(600);
+    frames([F.strip, F.block(0), F.block(1), F.block(2)]);
+    await settle(300);
+    save("colours", { x: 320, y: 0, w: 864 });
+  }
 
-  // 04 thread row actions: context menu with the Snooze submenu open
-  view(896, 2400 / 896);
-  goto("/");
-  await settle(1500);
-  tidy();
-  ui(
-    `const b = await p.evaluate(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && x.textContent.trim() === 'Plan holiday release checklist'); const r = e.getBoundingClientRect(); return { x: r.x + 60, y: r.y + r.height / 2 }; }); await p.mouse.click(b.x, b.y, { button: 'right' }); await new Promise(r=>setTimeout(r,700)); 1`,
-  );
-  ui(
-    `const b = await p.evaluate(() => { const e = [...document.querySelectorAll('[role=menuitem]')].find((x) => x.textContent.trim() === 'Snooze'); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }); await p.mouse.move(b.x, b.y); await new Promise(r=>setTimeout(r,900)); 1`,
-  );
-  save("04-thread-actions", "full");
-  ui(`await p.keyboard.press('Escape'); 1`);
-  await settle(300);
+  // voice: the call bar over the composer
+  if (want("voice")) {
+    await openThread(1184);
+    stage({ chat: true, call: true, bottom: true });
+    await settle(600);
+    frames([F.call]);
+    await settle(300);
+    save("voice", { x: 352, y: 240, w: 800 });
+  }
 
-  // 05 voice: the Voice card (switched on, key not verified)
-  view(1104);
-  goto("/settings/plugins/beesk");
-  await settle(1800);
-  scrollToHeading("Voice");
-  tidy();
-  hideRows(["Spoken lead prefix", "Maximum call length", "Hang up when idle"]);
-  await settle(500);
-  save("05-voice", below(fit(await rectJs(card("Voice")), 16, 0, true)));
-
-  // 07 Telegram card (token stored, not verified)
-  scrollToHeading("Notifications");
-  tidy();
-  hideRows(["Reminder delay", "Also send desktop", "Test message", "Quiet hours"]);
-  await settle(500);
-  save("07-telegram", below(fit(await rectJs(card("Notifications")), 16, 0, true)));
-
-  // 08 settings overview
-  scrollToHeading("Thread behavior");
-  tidy();
-  await settle(500);
-  // Snooze and Automatic settle only: the Automatic archive section (with its red data-loss warning) is hidden on purpose
-  pageJs(
-    `const l = [...document.querySelectorAll('*')].filter((x) => x.textContent.trim() === 'Automatic archive').pop(); let a = l; while (a.parentElement && !a.parentElement.textContent.includes('Automatic settle')) a = a.parentElement; a.style.display = 'none';`,
-  );
-  await settle(400);
-  const head = await rectJs(
-    `() => [[...document.querySelectorAll('h1,h2,h3')].find((x) => x.textContent.trim() === 'Thread behavior')]`,
-  );
-  const cardEnd = await rectJs(
-    `() => [[...document.querySelectorAll('*')].filter((x) => x.textContent.trim().startsWith('Settle finished pull requests')).pop()]`,
-  );
-  save(
-    "08-settings",
-    fit(
-      { x: head.x, y: head.y, w: 800, h: cardEnd.y + cardEnd.h + 40 - head.y },
-      16,
-      0,
-      true,
-    ),
-  );
-
-  // 06 notifications: the in-app popup. A thread that fails without a provider account raises one; it is shown as the real
-  // "needs your answer" reminder. Last, because the thread it needs is archived right after.
-  view(960, 2400 / 960);
-  goto("/");
-  await settle(1500);
-  // collapse the dispatcher's child list so the sidebar row of the popup's thread is in frame
-  pageJs(
-    `const b = [...document.querySelectorAll('button,[role=button]')].find((x) => x.textContent.trim() === '4'); b?.click();`,
-  );
-  await settle(500);
-  const spawned = JSON.parse(
-    (
-      await bbCli(
-        [
-          "thread",
-          "spawn",
-          "--project",
-          demo.projects["Mobile app"].id,
-          "--title",
-          "Ship push notification copy",
-          "--prompt",
-          "Say hello",
-          "--provider",
-          "codex",
-          "--model",
-          "gpt-5",
-          "--environment",
-          demo.projects["Mobile app"].repo,
-          "--json",
-        ],
-        { allowFailure: true },
-      )
-    ).stdout || "{}",
-  );
-  if (
-    !(await B.until(
-      "document.body.innerText.includes('needs an error check')",
-      60,
-    ))
-  )
-    console.warn("popup did not appear");
-  tidy(true);
-  // wait for the enter animation: the popup and all its ancestors fully opaque
-  await B.until(
-    `(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && x.textContent.includes('needs your answer')); if (!e) return false; let o = 1; for (let a = e; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity); return o > 0.99; })()`,
-    20,
-  );
-  await settle(300);
-  await settle(200);
-  save("06-notifications-popup", "full"); // a clipped capture re-mounts the toast mid-animation
-  const sid = spawned.id ?? spawned.thread?.id;
-  if (sid)
-    await bbCli(["thread", "archive", sid, "--json"], { allowFailure: true });
+  // shelves: the sidebar with its shelves expanded, framed
+  if (want("shelves")) {
+    view(864, OUT_W / 864);
+    goto("/");
+    await settle(2000);
+    tidy();
+    pageJs(
+      `const b = [...document.querySelectorAll('button,[role=button]')].find((x) => x.textContent.trim() === '4'); b?.click();`,
+    );
+    await settle(600);
+    for (const label of ["Active", "Snoozed", "Parked", "Settled"]) {
+      try {
+        await clickText(label, false);
+      } catch (e) {
+        console.log("click failed", label, e.message);
+      }
+      await settle(500);
+    }
+    await settle(800);
+    ui(`await p.mouse.move(700, 300); 1`);
+    await settle(500);
+    frames([F.shelves]);
+    await settle(300);
+    save("shelves", { x: 0, y: 90, w: 704 });
+  }
 } finally {
   B.close();
 }

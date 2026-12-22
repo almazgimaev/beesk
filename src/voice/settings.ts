@@ -6,7 +6,7 @@ export const VOICE_SETTING_DEFAULTS = {
   voice: "marin",
   language: "en",
   leadPrefix: "Voice",
-  maxCallMinutes: 30,
+  maxCallMinutes: 60,
   idleHangupMinutes: 5,
 } as const;
 

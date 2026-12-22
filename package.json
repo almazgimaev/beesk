@@ -31,18 +31,17 @@
     "category": "thread-management",
     "secondaryCategories": ["tasks-and-workflows", "notifications"],
     "screenshots": [
-      "./docs/screenshots/01-sidebar.png",
-      "./docs/screenshots/02-dispatcher-palette.png",
-      "./docs/screenshots/03-tasks.png",
-      "./docs/screenshots/04-thread-actions.png",
-      "./docs/screenshots/06-notifications-popup.png",
-      "./docs/screenshots/08-settings.png"
+      "./docs/media/hero.png",
+      "./docs/media/dispatcher.png",
+      "./docs/media/shelves.png",
+      "./docs/media/colours.png",
+      "./docs/media/voice.png"
     ]
   },
   "keywords": ["bb-plugin", "sidebar", "threads", "dispatcher", "snooze", "tasks", "telegram", "voice", "beesk"],
   "files": [
     "PLUGIN_OVERVIEW.md",
-    "docs/screenshots/*.png",
+    "docs/media/*.png",
     "dist",
     "icons",
     "skills",

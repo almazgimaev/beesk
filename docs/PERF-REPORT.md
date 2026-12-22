@@ -148,4 +148,4 @@ The remaining pass is the sidebar settings switching from the saved copy to the 
 - **First expand of a child group, about 95 ms once per page load** (cold code, later clicks 15 ms).
 - **First list render at 1000 threads (B4).** Cost of mounting every row, same order as upstream; windowing is the real fix and is out of scope here.
 - The window `error` seen in the first run (ResizeObserver loop in the tasks strip fit measurer) did not reproduce here: `window.__errs` was empty in every profiled session of the list page, and the Tasks-menu runs on the dispatcher chat (strip mounted) showed no slowdown. Nothing was changed for it.
-- `npm run check:package` fails on the three PNGs in `docs/screenshots/` because the clean-package scan decodes binary files as text and matches a Cyrillic range. It fails the same way on `c7bd31a` and is not touched here.
+- `npm run check:package` fails on the three PNGs in `docs/media/` because the clean-package scan decodes binary files as text and matches a Cyrillic range. It fails the same way on `c7bd31a` and is not touched here.

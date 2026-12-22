@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beesk poster</title>
+<meta name="viewport" content="width=1200">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+  /* Rendered at 1200x600 css px, device scale 2 -> docs/media/poster.png (2400x1200). See render.mjs. */
+  :root {
+    --paper: #f2f4f6;
+    --ink: #151a21;
+    --muted: #596270;
+    --honey: #f5b301;
+    --line: #d5dae0;
+    --blue: #4c7bc0;
+    --orange: #cf7f4c;
+    --green: #6a9a5b;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 600px; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    font-optical-sizing: auto;
+    overflow: hidden;
+    position: relative;
+  }
+  /* honeycomb: the only texture, faint, fading out towards the diagram */
+  .comb {
+    position: absolute; inset: 0;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 22%, #000 0%, transparent 75%);
+            mask-image: radial-gradient(ellipse 60% 60% at 50% 22%, #000 0%, transparent 75%);
+  }
+  .head { position: absolute; left: 0; right: 0; top: 54px; text-align: center; }
+  .brand { display: inline-flex; align-items: center; gap: 22px; }
+  .tile {
+    width: 84px; height: 84px; border-radius: 22px; background: var(--honey);
+    display: grid; place-items: center;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 10px 24px -10px rgba(120, 80, 0, .45);
+  }
+  .tile svg { width: 52px; height: 52px; }
+  h1 { font-size: 104px; line-height: 1; font-weight: 750; letter-spacing: -0.035em; }
+  .tag { margin-top: 18px; font-size: 31px; font-weight: 600; letter-spacing: -0.015em; }
+  .sub { margin: 10px auto 0; width: 700px; font-size: 18px; line-height: 1.45; color: var(--muted); font-weight: 450; }
+
+  .diagram { z-index: 2; position: absolute; left: 0; top: 0; width: 1200px; height: 600px; }
+  .hub {
+    position: absolute; left: 600px; top: 330px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; border-radius: 999px; padding: 9px 20px 9px 14px;
+    display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px;
+  }
+  .hub i { width: 20px; height: 20px; border-radius: 6px; background: var(--honey); display: grid; place-items: center; }
+  .hub i svg { width: 13px; height: 13px; }
+  .card {
+    z-index: 1; position: absolute; top: 442px; width: 312px; height: 112px;
+    background: #fff; border-radius: 14px; padding: 16px 18px 0 22px;
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 28px -20px rgba(21, 26, 33, .35);
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+  .card h3 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .card h3 b { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .card p { margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .card em { position: absolute; right: 16px; bottom: 12px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--c); }
+  .c1 { left: 60px;  --c: var(--blue); }
+  .c2 { left: 444px; --c: var(--orange); }
+  .c3 { left: 828px; --c: var(--green); }
+  .legend { position: absolute; top: 366px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+  .legend.out { left: 262px; }
+  .legend.back { left: 872px; }
+</style>
+</head>
+<body>
+  <svg class="comb" width="1200" height="600" aria-hidden="true">
+    <defs>
+      <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="translate(-8 -10)">
+        <path d="M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z M28 64.7 L28 97 M0 48.5 L-28 64.7 M56 48.5 L84 64.7" fill="none" stroke="#c9d0d8" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="600" fill="url(#hex)"/>
+  </svg>
+
+  <div class="head">
+    <div class="brand">
+      <div class="tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#151a21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 4.4v10.2L12 21.5l-7.5-4.4V6.9z"/><path d="M4.5 10.6h15M4.5 14h15"/></svg>
+      </div>
+      <h1>Beesk</h1>
+    </div>
+    <p class="tag">One dispatcher for all your agent work.</p>
+    <p class="sub">Talk to a single thread. It writes the briefs, hands each task to the right thread and provider, keeps track, and reports back in short.</p>
+  </div>
+
+  <svg class="diagram" width="1200" height="600" viewBox="0 0 1200 600" fill="none" aria-hidden="true">
+    <!-- out: briefs; back: short reports -->
+    <path d="M600 370 C 600 410, 216 396, 216 442" stroke="#151a21" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M600 370 L600 442" stroke="#151a21" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M600 370 C 600 410, 984 396, 984 442" stroke="#151a21" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M584 372 C 584 420, 250 404, 250 442" stroke="#f5b301" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 7"/>
+    <path d="M616 372 C 616 420, 950 404, 950 442" stroke="#f5b301" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 7"/>
+    <path d="M608 372 L608 442" stroke="#f5b301" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 7"/>
+    <circle cx="216" cy="442" r="4.5" fill="#4c7bc0"/>
+    <circle cx="600" cy="442" r="4.5" fill="#cf7f4c"/>
+    <circle cx="984" cy="442" r="4.5" fill="#6a9a5b"/>
+  </svg>
+
+  <div class="hub"><i><svg viewBox="0 0 24 24" fill="none" stroke="#151a21" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 4.4v10.2L12 21.5l-7.5-4.4V6.9z"/><path d="M4.5 10.6h15M4.5 14h15"/></svg></i>Beesk</div>
+
+  <div class="card c1"><h3><b></b>Fix flaky checkout test</h3><p>Reproduce it on CI and find the race.</p><em>Claude Code</em></div>
+  <div class="card c2"><h3><b></b>Review onboarding copy</h3><p>Tighten the three welcome screens.</p><em>Codex</em></div>
+  <div class="card c3"><h3><b></b>Migrate billing cron to queue</h3><p>Move the nightly job onto the queue.</p><em>Any ACP agent</em></div>
+</body>
+</html>

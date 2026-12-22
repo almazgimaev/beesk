@@ -37,7 +37,7 @@ await bbCli(["settings", "ui", "set", "threadHeader.titleProvider", "beesk/beesk
 await bbCli(["beesk", "dispatcher", "set", T.Beesk]);
 for (const c of PROJECTS["Acme web"].slice(0, 4)) await bbCli(["beesk", "sidebar", "parent", T.Beesk, ...th(c)]);
 for (const [t, c] of [["Fix flaky checkout test", "c1"], ["Migrate billing cron to queue", "c3"], ["Review onboarding copy", "c5"], ["Investigate slow search query", "c2"]]) await bbCli(["beesk", "tasks", "assign", T[t], c]);
-for (const t of ["Plan holiday release checklist", "Write API rate-limit notes"]) await bbCli(["beesk", "sidebar", "pin", ...th(t)]);
+await bbCli(["beesk", "sidebar", "pin", ...th("Beesk")]);
 for (const t of ["Refactor settings page", "Clean up feature flags"]) await bbCli(["beesk", "sidebar", "snooze", "tomorrow", ...th(t)]);
 await bbCli(["beesk", "sidebar", "park", ...th("Summarize customer interviews")]);
 for (const t of ["Update dependency audit", "Prepare demo environment"]) await bbCli(["beesk", "sidebar", "settle", ...th(t)]);

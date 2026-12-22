@@ -10,9 +10,9 @@ Unanswered dispatcher reminders show as an in-app popup. You can also have them 
 
 ## How it works
 
-Beesk runs its own server and its own SQLite database inside bb. It does not call bb-sidebar, desk-control, task-colors or handsfree-desk, and it can sit beside them. Choose Beesk in Settings → Appearance as the thread list and the header title; until you do, it draws nothing.
+Beesk runs its own server and its own SQLite database inside bb. It does not call other plugins, and it can sit beside bb-sidebar. Choose Beesk in Settings → Appearance as the thread list and the header title; until you do, it draws nothing.
 
-If you used the old plugins, `bb beesk migrate --from-data-dir <dir>` imports their state. It only reads the old data, is safe to repeat, and never imports secrets. You can go back at any time by switching the list back and re-enabling the old plugins.
+If you used bb-sidebar, `bb beesk migrate --from-data-dir <dir>` imports its shelves, order, icons and settings. It only reads the old data, is safe to repeat, and never imports secrets. You can go back at any time by switching the list back to bb-sidebar.
 
 ## Off by default
 
@@ -22,8 +22,8 @@ Telegram notifications, voice, automatic settling, automatic archiving and auto-
 
 - Needs bb 0.51.0 or newer.
 - **Telegram** is optional. It needs a bot of your own from @BotFather. Reminder text is sent to `api.telegram.org` only while the feature is on.
-- **Voice** is optional. It needs an OpenAI API key (paid, billed by OpenAI) and a microphone. Audio and transcripts go to OpenAI's Realtime API during a call.
-- Keys and tokens are stored as bb secret settings. Beesk reads no other tool's credentials.
+- **Voice** is optional (calls up to an hour by default). It needs an OpenAI API key (paid, billed by OpenAI) and a microphone. Audio and transcripts go to OpenAI's Realtime API during a call.
+- The Telegram token and the OpenAI key are kept in the plugin's private folder, readable only by your user account. Beesk reads no other tool's credentials.
 
 ## Links
 

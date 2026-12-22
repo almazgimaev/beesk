@@ -175,7 +175,7 @@ export function VoiceSettings() {
         />
         <SettingRow
           title="Maximum call length (minutes)"
-          description="A call ends after this long. 1 to 240."
+          description="A call ends after this long. 1 to 240, default 60."
           control={
             <Field
               label="Maximum call length"
